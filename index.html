@@ -549,7 +549,7 @@ function ui(){
   $("count").textContent=`${Math.min(done+1,queue.length)} / ${queue.length}`;
   $("prog").style.width=(queue.length?done/queue.length*100:0)+"%";
   $("dir").textContent=d.dir[st.rev[st.deck]?1:0];
-  $("tabs").innerHTML=Object.entries(DECKS).map(([k,v])=>`<button class="tab" role="tab" aria-selected="${k===st.deck}" data-d="${k}">${v.tab}<span>${v.tabKa}</span></button>`).join("");
+  $("tabs").innerHTML=Object.entries(DECKS).map(([k,v])=>`<button class="tab" role="tab" tabindex="${k===st.deck?0:-1}" aria-selected="${k===st.deck}" data-d="${k}">${v.tab}<span>${v.tabKa}</span></button>`).join("");
   $("tabs").querySelectorAll(".tab").forEach(b=>b.onclick=()=>{if(st.deck===b.dataset.d)return;st.deck=b.dataset.d;streak=0;save();try{history.replaceState(null,"","#"+st.deck)}catch(e){}restart();window.scrollTo({top:0})});
   $("units").innerHTML=d.units.map((u,k)=>`<button class="unit" aria-pressed="${k===st.unit[st.deck]}" data-k="${k}">${u.t}<span>${u.sub}</span></button>`).join("");
   $("units").querySelectorAll(".unit").forEach(b=>b.onclick=()=>{st.unit[st.deck]=+b.dataset.k;save();restart()});
@@ -572,7 +572,17 @@ $("reset").onclick=e=>{
   if(b.dataset.c){st.box[st.deck]=Array(D().items.length).fill(0);save();b.textContent="Сбросить прогресс вкладки";delete b.dataset.c;restart()}
   else{b.dataset.c=1;b.textContent="Точно сбросить? Нажмите ещё раз"}
 };
+$("tabs").onkeydown=e=>{
+  if(e.altKey||e.ctrlKey||e.metaKey)return;
+  const tabs=Array.from($("tabs").children),i=tabs.indexOf(e.target);
+  const target={ArrowLeft:(i+tabs.length-1)%tabs.length,ArrowRight:(i+1)%tabs.length,Home:0,End:tabs.length-1}[e.key];
+  if(target===undefined)return;
+  e.preventDefault();
+  tabs[target].click();
+  $("tabs").children[target].focus();
+};
 document.addEventListener("keydown",e=>{
+  if(e.defaultPrevented||e.altKey||e.ctrlKey||e.metaKey)return;
   const onBtn=e.target.closest&&e.target.closest("button,summary");
   if(e.code==="Space"&&!onBtn){e.preventDefault();flip()}
   else if(e.key==="ArrowLeft"||e.key==="1")grade(false);
